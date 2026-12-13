@@ -61,6 +61,7 @@ const sideRows = [
   ['doors-in-dark', 'crown', 'Doors in the Dark', 'Clear any three dungeons.', 'dungeons', 600, 'The old roads are marked with the names of inns that are now below ground.'],
   ['canopy-lamps', 'crown', 'Lamps Above the Canopy', 'Clear floor five of the Rootspire tower.', 'tower', 640, 'A lamp at the next landing tells the village below how much of the tower is left.'],
   ['own-name', 'crown', 'A Name of Your Own', 'Equip an earned title from Ranks & Titles.', 'feat:title', 350, 'A title is useful only after the person wearing it has chosen what it means.'],
+  ['road-remembers', 'ashroot', 'The Road Remembers', 'Scout four paths across the Shattered Realms.', 'paths:4', 280, 'Every trail leaves a way back. Rook marks the old routes with lantern signs so the next traveler can choose their own road.'],
 ];
 
 export const sideQuests = sideRows.map(([id, zone, title, objective, trigger, reward, text]) => ({ id, zone, title, objective, trigger, reward, text }));
@@ -80,6 +81,7 @@ export function objectiveMet(quest, state) {
     case 'instance': return state.completed.includes(value);
     case 'dungeons': return state.completed.filter((id) => id.startsWith('dungeon-')).length >= 3;
     case 'tower': return state.towerBest >= 5;
+    case 'paths': return state.world.visited.length >= Number(value);
     default: return false;
   }
 }

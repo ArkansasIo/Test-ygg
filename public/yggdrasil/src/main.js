@@ -2,7 +2,7 @@ import { createInput } from 'aura-kit';
 import { asset } from 'aura-kit/media.js';
 import { classes, portraitClass, races } from './character.js';
 import { localRealms } from './adventure.js';
-import { prologue, quests } from './chronicle.js';
+import { acts, prologue, quests, sideQuests } from './chronicle.js';
 import { makeCreator } from './creator.js';
 import { expeditions } from './expeditions.js';
 import { hunts } from './hunts.js';
@@ -478,7 +478,8 @@ const commands = {
     showDetail('chapter');
   },
   'quest-page': (direction) => {
-    ui.questPage = Math.max(0, Math.min(2, ui.questPage + (direction === 'next' ? 1 : -1)));
+    const pages = Math.ceil((ui.questKind === 'acts' ? acts.length : sideQuests.length) / 4);
+    ui.questPage = Math.max(0, Math.min(pages - 1, ui.questPage + (direction === 'next' ? 1 : -1)));
     refreshDetail();
   },
   'track-quest': (id) => change(game.trackQuest(id), ''),

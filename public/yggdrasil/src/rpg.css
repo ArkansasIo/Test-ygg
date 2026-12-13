@@ -196,10 +196,10 @@ body:has(#detail[open]) :is(#dashboard, #title-screen, #character-creator) { vis
 .venture strong { font-size: 15px; font-weight: 800; }
 .venture small { color: #d7c698; font-size: 11px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quickbar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
-.quickbar button {
+  .quickbar button {
   display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 3px;
-  border: 1px solid #817253; border-radius: 5px; background: #191d1aef; color: #f2e1b3; font-size: 11px; font-weight: 700;
-}
+  border: 1px solid #817253; border-radius: 5px; background: #191d1aef; color: #f2e1b3; font-size: 12px; font-weight: 700;
+  }
 
 .detail-content .detail-list { margin-bottom: 8px; }
 .detail-content { scrollbar-width: thin; }
@@ -272,9 +272,12 @@ body:has(#detail[open]) :is(#dashboard, #title-screen, #character-creator) { vis
 .detail-subpanel { padding: 10px; margin-block: 9px; border: 1px solid #78613d8c; border-radius: 6px; background: #151a16; }
 .detail-subpanel h3 { margin: 0 0 8px; color: var(--gold); font: 700 15px/1.2 var(--title-serif); }
 .detail-subpanel .detail-list, .detail-subpanel .action-row { margin-bottom: 0; }
-.fight-action { min-width: 0; padding: 3px; font-size: 11px; line-height: 1.15; }
-.fight-action span, .fight-action small { display: block; }
-.fight-action small { min-height: 11px; margin-top: 2px; color: #d4c4a1; font-size: 9px; }
+  .fight-action { min-width: 0; padding: 3px; font-size: 12px; line-height: 1.2; }
+  .fight-action span, .fight-action small { display: block; }
+  .fight-action small { min-height: 11px; margin-top: 2px; color: #d4c4a1; font-size: 10px; }
+  .fight-action.is-suggested { border-color: #e5c767; color: #fff0bd; background: linear-gradient(110deg, #4d3b20, #2d261b); box-shadow: inset 0 0 0 1px #e5c76755; }
+  .fight-action.is-suggested small { color: #f4d58a; }
+  .intent .intent-suggestion { color: #f3d488; font-weight: 700; }
 .equipment-slots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .paired-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 5px; flex: none; }
 .paired-actions button { padding-inline: 6px; }

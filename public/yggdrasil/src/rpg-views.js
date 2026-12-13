@@ -8,7 +8,7 @@ import { backpacks, fieldSupplies, itemRoom, packCount, transferCount } from './
 import { discoveryBonus, dropTable } from './loot.js';
 import { languages, translate as t } from './localization.js';
 import { bossRelics, companions, endings, foes, gear, intents, items, oaths, recipes, sets, slots, spells, stats, zones } from './rpg-content.js';
-import { MAX_LEVEL, MAX_RANK, MAX_UPGRADE, activeWeaponArt, build, canAct, combatActions, costs, currentIntent, difficulties, fitsSlot, foeFor, levelCost, meets, ranksMaxed, upgradeCost } from './rpg.js';
+import { MAX_LEVEL, MAX_RANK, MAX_UPGRADE, activeWeaponArt, bestAction, build, canAct, combatActions, costs, currentIntent, difficulties, fitsSlot, foeFor, levelCost, meets, ranksMaxed, upgradeCost } from './rpg.js';
 import { tracks } from './soundtrack.js';
 import { reference } from './reference.js';
 import { MAX_QUALITY, jobRank, masterworkCost, professions, qualityBonuses, sockets, temperCost, tempers } from './professions.js';
@@ -93,7 +93,7 @@ const packNavigation = (id) => panel(...[['Inventory', 'inventory'], ['Backpack'
 const signed = (amount) => amount >= 0 ? '+' + amount : String(amount);
 export const modelPaths = { bramble: 'assets/bramble-hound.glb', bellkeeper: 'assets/hollow-bellkeeper.glb', king: 'assets/unwritten-king.glb' };
 
-function fightButton(action, state, keyboard) {
+function fightButton(action, state, keyboard, suggested = false) {
   let [label, code] = combatActions[action];
   const charge = costs(state)[action];
   let sub = charge?.[0] === 'stamina' ? `${charge[1]} STA` : charge?.[0] === 'focus' ? `${charge[1]} FP` : '';
@@ -109,7 +109,7 @@ function fightButton(action, state, keyboard) {
     }
   }
   if (keyboard) sub = `${code.slice(-1)} · ${sub || '—'}`;
-  return `<button type="button" class="detail-action fight-action" id="fight-${action}" data-fight="${action}" aria-label="${label}"${canAct(state, action) ? '' : ' disabled'}><span>${label}</span><small>${sub}</small></button>`;
+  return `<button type="button" class="detail-action fight-action${suggested ? ' is-suggested' : ''}" id="fight-${action}" data-fight="${action}" aria-label="${label}"${suggested ? ' aria-description="Suggested move for this enemy turn"' : ''}${canAct(state, action) ? '' : ' disabled'}><span>${label}</span><small>${suggested ? 'Suggested · ' : ''}${sub}</small></button>`;
 }
 
 export function renderView(id, context) {
@@ -149,6 +149,7 @@ export function renderView(id, context) {
       const battle = s.battle;
       const instance = s.activity && expeditions[s.activity.id];
       const intention = currentIntent(s);
+      const suggestedAction = intention ? bestAction(s) : null;
       const art = activeWeaponArt(s);
       const duel = game.inArena();
       const hunt = hunts[battle.id];
@@ -162,7 +163,8 @@ export function renderView(id, context) {
       </div>
       <div class="fight-vitals"><span>HP <b>${v.health}/${b.health}</b></span><span>FP <b>${v.focus}/${b.focus}</b></span><span>STA <b>${v.stamina}/${b.stamina}</b></span></div>
       ${intention ? `<div class="intent"><strong>Turn ${battle.turn + 1} · ${intents[intention].name}</strong><small>${intents[intention].detail}${battle.blight ? ' · Blight ' + battle.blight + '%' : ''}</small>
-      <small>Weak to ${foe.weakness}${foe.resist ? ' · Resists ' + foe.resist : ''} · Art: ${art.name}</small></div>` : `<div class="intent"><strong>${battle.outcome === 'victory' ? 'Victory' : 'Fallen'}</strong></div>`}
+      <small>Weak to ${foe.weakness}${foe.resist ? ' · Resists ' + foe.resist : ''} · Art: ${art.name}</small>
+      <small class="intent-suggestion">Suggested move · ${text(combatActions[suggestedAction]?.[0] ?? 'Wait')}</small></div>` : `<div class="intent"><strong>${battle.outcome === 'victory' ? 'Victory' : 'Fallen'}</strong></div>`}
       <div class="battle-log" aria-live="polite">${log || '<div>Read the enemy’s intent before acting.</div>'}</div>`;
       if (battle.outcome) {
         const moreStages = battle.outcome === 'victory' && instance && s.activity.floor < instance.floors;
@@ -190,7 +192,7 @@ export function renderView(id, context) {
           !s.rules.hitDice || v.health >= b.health && v.stamina >= b.stamina);
         body += rewardDetails;
       } else {
-        body += `<div class="fight-actions">${Object.keys(combatActions).filter((action) => !action.startsWith('pouch-')).map((action) => fightButton(action, s, settings.hotkeys && ui.keyboard)).join('')}</div>`
+        body += `<div class="fight-actions">${Object.keys(combatActions).filter((action) => !action.startsWith('pouch-')).map((action) => fightButton(action, s, settings.hotkeys && ui.keyboard, action === suggestedAction)).join('')}</div>`
           + panel(button(ui.auto ? 'Auto-Battle On' : 'Auto-Battle Off', 'auto', 'auto-battle', false, ui.auto ? 'primary' : ''),
             button(duel ? 'Forfeit' : 'Retreat', 'leave', 'leave-fight'))
           + (!duel ? subpanel('Field Bag', `<div class="fight-actions field-actions">${['pouch-1', 'pouch-2'].map((action) => fightButton(action, s, settings.hotkeys && ui.keyboard)).join('')}</div>`) : '');
@@ -490,9 +492,10 @@ export function renderView(id, context) {
       const pool = id === 'acts' ? acts : sideQuests;
       const page = ui.questPage;
       const done = pool.filter((quest) => game.questStatus(quest.id) === 'Claimed').length;
-      body = note(id === 'acts' ? `${done}/12 acts complete · 24 chapters. After the First Bell, the Archive and Ember Court can be explored in either order.` :
-        `${done}/12 side quests complete. Travel, craft, and earn renown alongside the campaign.`)
-        + panel(button('Previous', 'quest-page:prev', 'quest-prev', page === 0), value(`${page + 1}/3`), button('Next', 'quest-page:next', 'quest-next', page >= 2))
+      const pages = Math.ceil(pool.length / 4);
+      body = note(id === 'acts' ? `${done}/${pool.length} acts complete · 24 chapters. After the First Bell, the Archive and Ember Court can be explored in either order.` :
+        `${done}/${pool.length} side quests complete. Travel, craft, and earn renown alongside the campaign.`)
+        + panel(button('Previous', 'quest-page:prev', 'quest-prev', page === 0), value(`${page + 1}/${pages}`), button('Next', 'quest-page:next', 'quest-next', page >= pages - 1))
         + list(pool.slice(page * 4, page * 4 + 4).map((quest) => {
           const state = game.questStatus(quest.id);
           return row((quest.number ? `Act ${quest.number} · ` : '') + quest.title, `${zones[quest.zone].name} · ${s.trackedQuest === quest.id ? 'Tracked' : state}`,
