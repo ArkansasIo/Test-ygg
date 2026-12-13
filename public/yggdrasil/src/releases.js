@@ -2,6 +2,7 @@ export const releases = [
   {
     version: '0.5.0', date: '2026-12-13', name: 'Roads That Remember',
     notes: [
+      'Three specialization paths and a connected talent tree for all 18 character classes, with progression through level 720.',
       'New optional side quest: scout four paths across the Shattered Realms and return to Rook.',
       'Combat now highlights a suggested move based on the enemy intent, your resources, and your equipped build.',
       'Sharper mobile action labels and a clearer gold highlight make the next move easier to spot at a glance.',

@@ -6,7 +6,7 @@ export const sections = [
     ['inventory', 'Inventory', 'bag'],
     ['effects', 'Status Effects', 'health'],
     ['progression', 'Leveling & Progression', 'trend'],
-    ['classes', 'Oaths & Specializations', 'person'],
+    ['classes', 'Oaths & Talent Trees', 'person'],
     ['honor', 'Ranks & Titles', 'trend'],
   ]],
   ['world', 'World', 'world', [

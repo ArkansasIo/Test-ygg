@@ -517,7 +517,11 @@ const commands = {
     const [type, item] = selection.split('@');
     change(game.socket(type, item), 'Socket updated.', 'forge');
   },
-  subclass: (id) => change(game.takeSubclass(Number(id)), 'Subclass selected.', 'level'),
+  subclass: (id) => change(game.takeSubclass(Number(id)), 'Specialization selected.', 'level'),
+  talent: (id) => {
+    const [branch, tier] = id.split('-').map(Number);
+    change(game.buyTalent(branch, tier), 'Talent learned.', 'level');
+  },
   tier: (id) => change(game.chooseTier(Number(id)), 'World tier selected.', 'rest'),
   capstone: () => change(game.beginCapstone(settings.difficulty, settings.ruleMode), '', '', 'battle'),
   'job-detail': (id) => { ui.job = id; showDetail('job'); },

@@ -11,6 +11,7 @@ import { restoreArena, restoreWorld, rivals, sites } from './adventure.js';
 import { hunts } from './hunts.js';
 import { MAX_QUALITY, jobRank, masterworkCost, professions, qualityBonuses, recipeProfessions, restoreTrades, sockets, temperCost, tempers, train } from './professions.js';
 import { applyEffect, classPaths, pathPerks, restoreEffects, tickEffects } from './status-effects.js';
+import { activeTalentCount, learnTalent, restoreTalents, talentPerkAmounts } from './talent-system.js';
 import { MAX_WORLD_TIER, capstoneFoe, capstoneLevel, restoreTiers, tierScale } from './world-tiers.js';
 import { abilityFor, challenges, die, enemyArmorClass, maxHitDice, modifier, naturalLabel, playerArmorClass,
   proficiency, restoreRules, rollDamage, ruleModes, skillBonus, testD20 } from './rules.js';
@@ -76,7 +77,7 @@ function fresh(input) {
     storage: restoreStorage(null, Math.floor(Math.random() * 0x100000000)),
     skillCore: {},
     world: restoreWorld(), arena: restoreArena(),
-    trades: restoreTrades(null, startOwned), subclass: null, tiers: restoreTiers(),
+    trades: restoreTrades(null, startOwned), subclass: null, talents: [], tiers: restoreTiers(),
   };
 }
 
@@ -153,7 +154,8 @@ function restore(input, creation) {
   state.arena = restoreArena(input.arena);
   state.tiers = restoreTiers(input.tiers);
   state.level = integer(input.level, 1, MAX_LEVEL, 1);
-  if (state.level >= 5 && [0, 1].includes(input.subclass)) state.subclass = input.subclass;
+  if (state.level >= 5 && [0, 1, 2].includes(input.subclass)) state.subclass = input.subclass;
+  state.talents = restoreTalents(input.talents, state.level, state.identity.origin);
   state.rules = restoreRules(input.rules, state.rules.seed, state.level);
   state.ash = integer(input.ash, 0, ashLimit, state.ash);
   state.ascension = integer(input.ascension, 0, state.level - 1);
@@ -253,7 +255,8 @@ export function build(state) {
   const forge = state.trades.weapons[state.equipment.weapon];
   const bonuses = qualityBonuses(forge);
   const path = classPaths(state.identity.origin)[state.subclass];
-  const pathBonus = (key) => path?.perk === key ? pathPerks[key].amount : 0;
+  const talentCount = activeTalentCount(state);
+  const pathBonus = (key) => path?.perk === key ? pathPerks[key].amount + talentPerkAmounts[key] * talentCount : 0;
   return {
     health: round(59 + scaledRank(r.vigor) * 6 + (counts.cinder >= 2 ? 16 : 0) + state.ascension + perk('health') + pathBonus('health')),
     focus: round(16 + scaledRank(r.mind) * 3 + (counts.pilgrim >= 2 ? 8 : 0) + perk('focus') + bonuses.focus + pathBonus('focus')),
@@ -589,9 +592,10 @@ export class RPG {
   donateGuild() { return this.canPrepare() && donateGuild(this.state); }
   claimGuildRank() { return this.canPrepare() && claimGuildRank(this.state); }
   specialize(id) { return this.canPrepare() && specialize(this.state, id); }
+  buyTalent(branch, tier) { return this.canPrepare() && learnTalent(this.state, branch, tier); }
   takeSubclass(index) {
     const s = this.state;
-    if (!this.canPrepare() || s.level < 5 || ![0, 1].includes(index) || index === s.subclass) return false;
+    if (!this.canPrepare() || s.level < 5 || ![0, 1, 2].includes(index) || index === s.subclass) return false;
     const before = build(s);
     s.subclass = index;
     adjustVitals(s, before);

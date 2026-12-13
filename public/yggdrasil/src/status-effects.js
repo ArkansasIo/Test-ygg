@@ -22,24 +22,24 @@ export function tickEffects(battle) {
 }
 
 const paths = {
-  astrologer: ['Star Reader', 'Lantern Sage', 'focus', 'spell'],
-  vanguard: ['Shield Captain', 'Frontline Veteran', 'guard', 'health'],
-  thorn: ['Hedge Runner', 'Thorn Assassin', 'stamina', 'weapon'],
-  penitent: ['Votive Keeper', 'Flame Confessor', 'health', 'spell'],
-  gravebreaker: ['Crypt Guardian', 'Tomb Crusher', 'guard', 'weapon'],
-  duelist: ['Reed Fencer', 'Quay Champion', 'stamina', 'weapon'],
-  knight: ['Oath Protector', 'Royal Challenger', 'guard', 'weapon'],
-  scout: ['Pathfinder', 'Skirmisher', 'stamina', 'recovery'],
-  cantor: ['Bell Singer', 'Crypt Scholar', 'focus', 'spell'],
-  herald: ['Dawn Protector', 'Lightweaver', 'guard', 'spell'],
-  warden: ['Grove Defender', 'Oldroot Keeper', 'health', 'recovery'],
-  apothecary: ['Field Physician', 'Herbal Alchemist', 'health', 'focus'],
-  smith: ['Forge Warden', 'Weapon Smith', 'guard', 'weapon'],
-  veilblade: ['Mist Dancer', 'Gloom Adept', 'weapon', 'spell'],
-  healer: ['Traveling Physician', 'Shrine Keeper', 'health', 'focus'],
-  exile: ['Sable Wanderer', 'Bell Hunter', 'stamina', 'weapon'],
-  templar: ['Dusk Guardian', 'Twilight Invoker', 'guard', 'spell'],
-  wretch: ['Road Survivor', 'Wandering Champion', 'health', 'weapon'],
+  astrologer: ['Star Reader', 'Lantern Sage', 'focus', 'spell', 'Sky Weaver', 'recovery'],
+  vanguard: ['Shield Captain', 'Frontline Veteran', 'guard', 'health', 'Bastion Marshal', 'weapon'],
+  thorn: ['Hedge Runner', 'Thorn Assassin', 'stamina', 'weapon', 'Briar Stalker', 'recovery'],
+  penitent: ['Votive Keeper', 'Flame Confessor', 'health', 'spell', 'Cinder Votary', 'guard'],
+  gravebreaker: ['Crypt Guardian', 'Tomb Crusher', 'guard', 'weapon', 'Catacomb Titan', 'health'],
+  duelist: ['Reed Fencer', 'Quay Champion', 'stamina', 'weapon', 'Tideglass Blade', 'recovery'],
+  knight: ['Oath Protector', 'Royal Challenger', 'guard', 'weapon', 'Oathblade', 'health'],
+  scout: ['Pathfinder', 'Skirmisher', 'stamina', 'recovery', 'Hollow Pathfinder', 'weapon'],
+  cantor: ['Bell Singer', 'Crypt Scholar', 'focus', 'spell', 'Dread Bell', 'weapon'],
+  herald: ['Dawn Protector', 'Lightweaver', 'guard', 'spell', 'Sunshield Bearer', 'health'],
+  warden: ['Grove Defender', 'Oldroot Keeper', 'health', 'recovery', 'Deepwood Rootcaller', 'guard'],
+  apothecary: ['Field Physician', 'Herbal Alchemist', 'health', 'focus', 'Mire Brewer', 'recovery'],
+  smith: ['Forge Warden', 'Weapon Smith', 'guard', 'weapon', 'Runic Artificer', 'focus'],
+  veilblade: ['Mist Dancer', 'Gloom Adept', 'weapon', 'spell', 'Eclipse Dancer', 'stamina'],
+  healer: ['Traveling Physician', 'Shrine Keeper', 'health', 'focus', 'Dawnkeeper', 'spell'],
+  exile: ['Sable Wanderer', 'Bell Hunter', 'stamina', 'weapon', 'Ashen Reclaimer', 'guard'],
+  templar: ['Dusk Guardian', 'Twilight Invoker', 'guard', 'spell', 'Twilight Keeper', 'recovery'],
+  wretch: ['Road Survivor', 'Wandering Champion', 'health', 'weapon', 'Unbound Survivor', 'stamina'],
 };
 
 export const pathPerks = {
@@ -53,6 +53,10 @@ export const pathPerks = {
 };
 
 export function classPaths(origin) {
-  const [first, second, firstPerk, secondPerk] = paths[origin];
-  return [{ name: first, perk: firstPerk }, { name: second, perk: secondPerk }];
+  const [first, second, firstPerk, secondPerk, third, thirdPerk] = paths[origin];
+  return [
+    { name: first, perk: firstPerk },
+    { name: second, perk: secondPerk },
+    { name: third, perk: thirdPerk },
+  ];
 }

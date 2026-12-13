@@ -15,7 +15,8 @@ import { MAX_QUALITY, jobRank, masterworkCost, professions, qualityBonuses, sock
 import { releases } from './releases.js';
 import { engine } from './runtime.js';
 import { masteryRecord, specializations } from './skill-core.js';
-import { classPaths, effects, pathPerks } from './status-effects.js';
+import { canLearnTalent, talentSummary, talentTree } from './talent-system.js';
+import { effects, pathPerks } from './status-effects.js';
 import { MAX_WORLD_TIER, capstoneLevel, rarities, tierScale } from './world-tiers.js';
 import { abilities, abilityScore, challenges, enemyArmorClass, maxHitDice, modifier, naturalLabel, playerArmorClass,
   proficiency, ruleModes, skillBonus, skills, trained } from './rules.js';
@@ -61,12 +62,42 @@ const titles = {
   'save-slots': 'Save Slots', updates: 'Updates & Patch Notes',
   language: 'Language', atlas: 'World Atlas', 'atlas-place': 'Destination', hunts: 'Creature Hunts', realms: 'Local Realms',
   professions: 'Professions', job: 'Profession', gathering: 'Gathering', temper: 'Tempering', masterwork: 'Masterworking',
-  sockets: 'Gems & Runes', subclasses: 'Subclasses', tiers: 'World Tiers',
+  sockets: 'Gems & Runes', subclasses: 'Class Talent Trees', tiers: 'World Tiers',
 };
 
 function levelSummary(state) {
   const next = state.level === MAX_LEVEL ? 'Maximum level reached' : `Next level costs ${amountText(levelCost(state.level))} Ash`;
   return `<div class="sheet-line"><strong>Level ${state.level} / ${MAX_LEVEL}</strong>${value(amountText(state.ash) + ' Ash')}</div>${note(next)}`;
+}
+
+function talentTreeMarkup(state, unavailable) {
+  const paths = talentTree(state.identity.origin);
+  const points = talentSummary(state);
+  const specializations = paths.map((path) => button(
+    state.subclass === path.branch ? 'Active specialization' : path.name,
+    'subclass:' + path.branch,
+    'talent-spec-' + path.branch,
+    unavailable || state.level < 5 || state.subclass === path.branch,
+    state.subclass === path.branch ? 'primary' : '',
+  ));
+  const branches = paths.map((path) => {
+    const active = state.subclass === path.branch;
+    const nodes = path.nodes.map((node) => {
+      const learned = state.talents.includes(node.id);
+      const available = canLearnTalent(state, path.branch, node.tier);
+      const status = learned ? 'Learned' : available ? 'Available' : state.level < node.level ? 'Level locked' : node.tier > 0 && !state.talents.includes(`${path.branch}-${node.tier - 1}`) ? 'Prior node locked' : 'No point';
+      const label = `${node.name}. Level ${node.level}. ${node.effect} ${status}.`;
+      return `<li><button type="button" class="talent-node ${learned ? 'learned' : available ? 'available' : 'locked'}" id="talent-${path.branch}-${node.tier}" data-action="talent:${path.branch}-${node.tier}" aria-label="${text(t(label))}"${learned || !available || unavailable ? ' disabled' : ''}>
+        <span class="talent-node-level">${text(t('Lv ' + node.level))}</span><strong>${text(t(node.name))}</strong><small>${text(t(node.effect))}</small><span class="talent-node-status">${text(t(status))}</span>
+      </button></li>`;
+    }).join('');
+    return `<section class="talent-lane${active ? ' is-active' : ''}" aria-label="${text(t(path.name + ' talent branch'))}">
+      <h3>${text(t(path.name))}</h3><p>${text(t(pathPerks[path.perk].detail))}</p><ol class="talent-node-list">${nodes}</ol>
+    </section>`;
+  }).join('');
+  return `<div class="talent-overview"><div><strong>${text(t('Talent points'))}</strong><span>${points.available} available · ${points.spent} spent · ${points.earned} earned</span></div><small>${text(t('Earn one point every 30 levels. Nodes unlock through level 720.'))}</small></div>
+    <div class="talent-specializations" aria-label="${text(t('Choose a specialization'))}">${specializations.join('')}</div>
+    <div class="talent-tree" aria-label="${text(t(classes[state.identity.origin].name + ' talent tree'))}">${branches}</div>`;
 }
 
 function kitDescription(part, level = 0) {
@@ -236,12 +267,12 @@ export function renderView(id, context) {
     case 'classes':
       body = note('Choose an oath at a safe site. You can change it between fights.') + list(Object.entries(oaths).map(([key, oath]) =>
         row(oath.name, oath.detail, button(s.oath === key ? 'Active' : 'Swear', 'oath:' + key, 'oath-' + key, unavailable || s.oath === key))))
-        + go('Subclasses', 'subclasses');
+        + go('Talent Trees', 'subclasses');
       break;
     case 'subclasses':
-      body = subpanel(classes[s.identity.origin].name, note('Class specializations become available at Level 5.') + list(classPaths(s.identity.origin).map(({ name, perk }, index) =>
-        row(name, pathPerks[perk].detail, button(s.subclass === index ? 'Active' : 'Select', 'subclass:' + index,
-          'subclass-' + index, unavailable || s.level < 5 || s.subclass === index)))));
+      body = subpanel(classes[s.identity.origin].name,
+        note('Choose one of three specializations from level 5. Earn one talent point every 30 levels, then invest it in a connected node. Only talents in your active specialization grant bonuses.')
+        + talentTreeMarkup(s, unavailable));
       break;
     case 'equipment': {
       const category = ui.gearSlot;
