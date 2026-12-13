@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091014">
+  <title>Yggdrasil Chronicles</title>
+  <script type="importmap">
+    {"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.186.1/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/","aura-kit":"./vendor/kit.js","aura-kit/":"./vendor/"}}
+  </script>
+  <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/rpg.css">
+  <script src="./bridge.js"></script>
+</head>
+<body>
+  <div class="scenery" aria-hidden="true"></div>
+  <main id="bootloader" class="studio-intro bootloader" aria-labelledby="boot-title">
+    <div class="studio-brand">
+      <div class="engine-mark" aria-hidden="true"><span></span></div>
+      <h1 id="boot-title">Yggdrasil Chronicles</h1>
+      <p id="boot-message" role="status">Starting the Rootlight Engine…</p>
+    </div>
+    <progress id="boot-progress" max="3" value="1" aria-label="Loading progress"></progress>
+    <button id="boot-retry" type="button" class="detail-action" hidden>Retry Startup</button>
+  </main>
+  <main id="studio-intro" class="studio-intro" aria-labelledby="studio-name" hidden>
+    <div class="studio-brand">
+      <div class="engine-mark" aria-hidden="true"><span></span></div>
+      <h1 id="studio-name">ArkansasIo</h1>
+      <p>Rootlight Engine</p>
+    </div>
+    <button id="skip-intro" type="button" class="detail-action" disabled>Skip Intro</button>
+  </main>
+  <main id="title-screen" class="title-screen" aria-labelledby="title-name" hidden>
+    <div class="title-panel">
+      <header class="title-heading">
+        <h1 id="title-name">Yggdrasil<br>Chronicles</h1>
+        <p>The Shattered Realms</p>
+      </header>
+      <nav class="title-menu" aria-label="Main menu">
+        <button id="start-game" type="button" class="title-button title-primary">Start</button>
+        <button id="new-game" type="button" class="title-button">New Game</button>
+        <button id="continue-game" type="button" class="title-button" disabled>Continue</button>
+        <button id="title-saves" type="button" class="title-button" aria-haspopup="dialog">Save Slots</button>
+        <button id="title-options" type="button" class="title-button" aria-haspopup="dialog">Options</button>
+        <button id="title-credits" type="button" class="title-button" aria-haspopup="dialog">Credits</button>
+      </nav>
+    </div>
+  </main>
+  <main id="character-creator" class="creator" aria-label="Character creation" hidden></main>
+  <main id="prologue" class="prologue-screen" aria-labelledby="prologue-title" hidden>
+    <section class="prologue-card">
+      <header>
+        <p id="prologue-step">Prologue · 1 / 3</p>
+        <h1 id="prologue-title" tabindex="-1"></h1>
+      </header>
+      <div class="prologue-art" aria-hidden="true"></div>
+      <div class="story-message">
+        <strong id="prologue-speaker">Narrator</strong>
+        <p id="prologue-text"></p>
+      </div>
+      <div class="action-row">
+        <button id="prologue-listen" type="button" class="detail-action">Listen</button>
+        <button id="prologue-stop" type="button" class="detail-action" disabled>Stop</button>
+      </div>
+      <p class="voice-status" role="status"></p>
+      <div class="action-row">
+        <button id="prologue-back" type="button" class="detail-action">Previous</button>
+        <button id="prologue-next" type="button" class="detail-action primary">Continue</button>
+      </div>
+      <button id="prologue-edit" type="button" class="detail-action">Edit Character</button>
+    </section>
+  </main>
+  <div id="dashboard" class="dashboard" hidden>
+    <main id="main">
+      <header class="masthead">
+        <h1>Yggdrasil<br>Chronicles</h1>
+        <p>The Shattered Realms</p>
+      </header>
+      <button id="profile" class="profile" type="button" aria-haspopup="dialog">
+        <span class="portrait" aria-hidden="true"><span id="level">1</span></span>
+        <span class="profile-copy">
+          <strong id="profile-name">The Unnamed</strong>
+          <span id="profile-origin">Lantern Astrologer</span>
+        </span>
+        <span class="profile-arrow" data-icon="chevron" aria-hidden="true"></span>
+      </button>
+      <ul class="vitals" aria-label="Character resources">
+        <li data-vital="health"><span data-icon="heart" aria-hidden="true"></span><span class="track" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="119" aria-valuenow="119"><span></span></span><span class="vital-number">119/119</span></li>
+        <li data-vital="focus"><span data-icon="drop" aria-hidden="true"></span><span class="track" role="meter" aria-label="Focus" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60"><span></span></span><span class="vital-number">60/60</span></li>
+        <li data-vital="stamina"><span data-icon="stamina" aria-hidden="true"></span><span class="track" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="48" aria-valuenow="48"><span></span></span><span class="vital-number">48/48</span></li>
+      </ul>
+      <button id="venture" class="venture" type="button" aria-haspopup="dialog"><span data-icon="fire" aria-hidden="true"></span><span><strong id="venture-label">Venture Forth</strong><small id="venture-region">Ashroot Reach</small></span><span data-icon="chevron" aria-hidden="true"></span></button>
+      <nav id="quickbar" class="quickbar" aria-label="Travel shortcuts">
+        <button id="quick-journal" type="button" data-detail="journal"><span data-icon="book" aria-hidden="true"></span>Quests</button>
+        <button id="quick-gear" type="button" data-detail="equipment"><span data-icon="shield" aria-hidden="true"></span>Gear</button>
+        <button id="quick-finder" type="button" data-detail="finder"><span data-icon="world" aria-hidden="true"></span>Finder</button>
+        <button id="quick-guild" type="button" data-detail="guild"><span data-icon="party" aria-hidden="true"></span>Guild</button>
+        <button id="quick-log" type="button" data-detail="field-log"><span data-icon="stats" aria-hidden="true"></span>Log</button>
+      </nav>
+      <nav id="sections" aria-label="Dashboard sections"></nav>
+    </main>
+    <footer class="footer">
+      <button id="realm" class="realm" type="button" aria-haspopup="dialog"><span class="realm-dot" aria-hidden="true"></span><span id="shrine-summary">First Lantern · 140 Ash</span></button>
+      <div class="footer-controls">
+        <button id="save" type="button"><span data-icon="save" aria-hidden="true"></span><span>Save</span></button>
+        <button id="difficulty" type="button" aria-haspopup="dialog"><span data-icon="sliders" aria-hidden="true"></span><span>Difficulty<small id="difficulty-value">Normal</small></span></button>
+        <button id="auto-save" type="button" aria-pressed="true"><span id="auto-save-icon" data-icon="checked" aria-hidden="true"></span><span>Auto-Save</span></button>
+      </div>
+      <div class="build-footer">Yggdrasil Chronicles · Build 4 · v0.4.0 · ArkansasIo</div>
+    </footer>
+  </div>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <header class="detail-header">
+      <button id="back-detail" type="button" aria-label="Go back" data-icon="back" hidden></button>
+      <h2 id="detail-title"></h2>
+      <button id="close-detail" type="button" aria-label="Close details" data-icon="close"></button>
+    </header>
+    <div id="detail-content" class="detail-content"></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script src="./src/boot.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
